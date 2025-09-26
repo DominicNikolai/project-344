@@ -1,0 +1,40 @@
+:root {
+  --font-family: 'Fira Code', monospace;
+  --font-size: clamp(1rem, 2.5vw, 2rem);
+  --font-color: white;
+  --bg-color: rgba(0, 0, 0, 0.7);
+  --padding: 10px 20px;
+  --border-radius: 8px;
+  --box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+}
+
+
+body {
+  margin: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+canvas {
+  display: block;
+  box-shadow: var(--box-shadow);
+  border-radius: var(--border-radius);
+}
+
+.instruction {
+  position: absolute;
+  color: var(--font-color);
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+  text-align: center;
+  line-height: 1.5;
+  letter-spacing: 0.5px;
+  z-index: 10;
+  background: var(--bg-color);
+  padding: var(--padding);
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+}

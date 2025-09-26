@@ -1,0 +1,137 @@
+<h1 class='instruction'>Click to shatter the image! 🎉</h1>
+
+<script>
+
+  import p5 from 'p5';
+
+  interface Particle {
+    x: number;
+    y: number;
+    targetX: number;
+    targetY: number;
+    color: number[];
+    velocityX: number;
+    velocityY: number;
+    alpha: number;
+  }
+
+  const sketch = (p: any) => {
+    let img: p5.Image;
+    let particles: Particle[] = [];
+    const dispersalSpeed = 2;
+    let displayImage = true;
+    let explosionStarted = false;
+    let pixelationStarted = false;
+    let pixelationProgress = 0;
+
+    p.preload = () => {
+      img = p.loadImage('https://picsum.photos/800/600');
+    };
+
+    p.setup = () => {
+      p.createCanvas(p.windowWidth, p.windowHeight);
+      p.noSmooth();
+      p.imageMode(p.CENTER);
+      resetParticles();
+    };
+
+    function resetParticles() {
+      particles = [];
+      const imgWidth = p.width * 0.8;
+      const imgHeight = (img.height / img.width) * imgWidth;
+
+      for (let x = 0; x < img.width; x += 5) {
+        for (let y = 0; y < img.height; y += 5) {
+          const c = img.get(x, y) as number[];
+          const screenX = p.map(
+            x,
+            0,
+            img.width,
+            p.width / 2 - imgWidth / 2,
+            p.width / 2 + imgWidth / 2
+          );
+          const screenY = p.map(
+            y,
+            0,
+            img.height,
+            p.height / 2 - imgHeight / 2,
+            p.height / 2 + imgHeight / 2
+          );
+          particles.push({
+            x: screenX,
+            y: screenY,
+            targetX: screenX,
+            targetY: screenY,
+            color: c,
+            velocityX: p.random(-1, 1) * dispersalSpeed,
+            velocityY: p.random(-1, 1) * dispersalSpeed,
+            alpha: 255
+          });
+        }
+      }
+    }
+
+    p.draw = () => {
+      p.background(0);
+
+      const imgWidth = p.width * 0.8;
+      const imgHeight = (img.height / img.width) * imgWidth;
+
+      if (displayImage) {
+        p.image(img, p.width / 2, p.height / 2, imgWidth, imgHeight);
+      } else if (pixelationStarted) {
+        pixelationProgress += 0.05;
+        const pixelSize = p.map(pixelationProgress, 0, 1, 1, 5);
+        for (const pt of particles) {
+          p.fill(pt.color[0], pt.color[1], pt.color[2], 255);
+          p.noStroke();
+          p.rect(pt.targetX, pt.targetY, pixelSize, pixelSize);
+        }
+      } else if (explosionStarted) {
+        for (const pt of particles) {
+          p.fill(pt.color[0], pt.color[1], pt.color[2], pt.alpha);
+          p.noStroke();
+          p.rect(pt.x, pt.y, 5, 5);
+
+          pt.x += pt.velocityX;
+          pt.y += pt.velocityY;
+          pt.alpha -= 5;
+        }
+
+        particles = particles.filter(pt => pt.alpha > 0);
+
+        if (particles.length === 0) {
+          explosionStarted = false;
+          displayImage = true;
+          pixelationStarted = false;
+          pixelationProgress = 0;
+          resetParticles();
+          p.loop();
+        }
+      }
+    };
+
+    p.mousePressed = () => {
+      triggerExplosion();
+    };
+
+    p.touchStarted = () => {
+      triggerExplosion();
+    };
+
+    function triggerExplosion() {
+      if (displayImage || pixelationStarted) {
+        displayImage = false;
+        pixelationStarted = false;
+        explosionStarted = true;
+      }
+    }
+
+    p.windowResized = () => {
+      p.resizeCanvas(p.windowWidth, p.windowHeight);
+    };
+  };
+
+  // Instanciar el sketch
+  new p5(sketch);
+</script>
